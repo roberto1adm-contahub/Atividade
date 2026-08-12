@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linha do Tempo: A Evolução da Informática</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --accent-light: #eff6ff;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #334155;
+            --text-dark: #0f172a;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        header {
+            text-align: center;
+            padding: 5rem 2rem 3rem 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            color: var(--text-dark);
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            margin-bottom: 1rem;
+        }
+
+        header p {
+            font-size: 1.15rem;
+            color: var(--text);
+        }
+
+        .timeline {
+            max-width: 700px;
+            margin: 2rem auto;
+            position: relative;
+            padding: 0 1.5rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 2.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: var(--border);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2.5rem;
+            padding-left: 3.5rem;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: 1.6rem;
+            top: 4px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background-color: var(--card-bg);
+            border: 3px solid var(--accent);
+            z-index: 2;
+        }
+
+        .timeline-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.75rem;
+            cursor: pointer;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .timeline-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .meta-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .year-tag {
+            background-color: var(--accent-light);
+            color: var(--accent);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .author-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .content-layout {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
+
+        .character-thumb {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background-color: var(--border);
+        }
+
+        .text-block h2 {
+            font-size: 1.3rem;
+            color: var(--text-dark);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .text-block p {
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .details-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, margin-top 0.3s ease;
+            font-size: 0.9rem;
+            color: var(--text);
+            border-top: 0px solid transparent;
+        }
+
+        .timeline-card.active .details-panel {
+            max-height: 250px;
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--border);
+        }
+
+        .details-panel p {
+            background-color: var(--bg);
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 3px solid var(--accent);
+        }
+
+        @media (max-width: 480px) {
+            header h1 { font-size: 2rem; }
+            .content-layout { flex-direction: column; gap: 1rem; }
+            .character-thumb { width: 60px; height: 60px; }
+            .timeline::before { left: 1.5rem; }
+            .timeline-marker { left: 0.6rem; }
+            .timeline-item { padding-left: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Evolução da Informática</h1>
+        <p>Marcos históricos e mentes brilhantes que moldaram a computação. Clique nos cards para ver detalhes.</p>
+    </header>
+
+    <main class="timeline" id="timeline-container"></main>
+
+    <script>
+        const timelineData = [
+            {
+                year: "1843",
+                title: "O Primeiro Algoritmo",
+                author: "Ada Lovelace",
+                img: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Ada_Lovelace_portrait.jpg",
+                desc: "Desenvolveu o primeiro algoritmo adaptado para processamento em máquina mecânica.",
+                details: "Lovelace percebeu que a Máquina Analítica de Babbage processaria mais que cálculos. Ela escreveu as instruções para calcular números de Bernoulli, sendo a primeira programadora do mundo."
+            },
+            {
+                year: "1936",
+                title: "Computação Universal",
+                author: "Alan Turing",
+                img: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Alan_Turing_Aged_16.jpg",
+                desc: "Apresentou o modelo teórico da máquina universal, base conceitual do software.",
+                details: "Turing provou matematicamente que uma máquina abstrata simples executaria qualquer tarefa lógica programável, originando o conceito do computador digital moderno de propósito geral."
+            },
+            {
+                year: "1945",
+                title: "O Primeiro Compilador",
+                author: "Grace Hopper",
+                img: "https://tse3.mm.bing.net/th/id/OIP.g8-UxGXBOCCav5stl-V8bwHaFu?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",
+                desc: "Criou o conceito de linguagens de programação baseadas em palavras legíveis.",
+                details: "Hopper criou o compilador A-0, que convertia termos em inglês em binário. Suas ideias serviram como fundação direta para a linguagem COBOL e a facilitação do desenvolvimento moderno."
+            },
+            {
+                year: "1946",
+                title: "A Era Digital Eletrônica",
+                author: "Programadoras do ENIAC",
+                img: "https://tse2.mm.bing.net/th/id/OIP.ylWoEZAhsHXyQKyq9xbNqQHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",
+                desc: "Entra em operação o ENIAC, o primeiro grande computador digital eletrônico.",
+                details: "Seis matemáticas brilhantes (incluindo Betty Jennings e Frances Bilas) assumiram o desafio pioneiro de mapear e configurar fisicamente as lógicas de fiação elétrica para executar os programas."
+            },
+            {
+                year: "1969",
+                title: "Engenharia de Software",
+                author: "Margaret Hamilton",
+                img: "https://th.bing.com/th/id/R.4051e3f8d6c3391090711129fb57ecf6?rik=CMPWET9dqqotwg&pid=ImgRaw&r=0",
+                desc: "Liderou os sistemas de bordo que permitiram o pouso seguro da Apollo 11.",
+                details: "Hamilton cunhou o termo 'Engenharia de Software'. Seus sistemas de detecção de erros assíncronos priorizaram tarefas críticas e evitaram o colapso do computador de bordo na descida à Lua."
+            },
+            {
+                year: "1991",
+                title: "A Fundação da WWW",
+                author: "Tim Berners-Lee",
+                img: "https://bilder.deutschlandfunk.de/FI/LE/_d/0e/FILE_d0eb3dcecd122a291c5ecfcf453bc997/13926960-jpg-100-1920x1080.jpg",
+                desc: "Desenvolveu o protocolo HTML para unificar e conectar a rede global de computadores.",
+                details: "Berners-Lee uniu hipertextos com a infraestrutura de rede para criar a World Wide Web. He disponibilizou a tecnologia de forma livre, permitindo o crescimento descentralizado da internet."
+            },
+            {
+    year: "1981",
+    title: "A Criação do Primeiro Laptop",
+    author: "Mary Kenneth Keller",
+    img: "https://th.bing.com/th/id/R.f7c71facf29311f40e29579761a3c5d5?rik=bFHyryhq2pFzKQ&pid=ImgRaw&r=0",
+    desc: "Primeira mulher a obter um doutorado em Ciência da Computação, ajudou a criar a linguagem BASIC.",
+    details: "A Irmã Mary Kenneth Keller foi pioneira na educação tecnológica. Ela participou ativamente do desenvolvimento da linguagem BASIC, uma das ferramentas de programação mais acessíveis criadas para permitir que pessoas fora das áreas de exatas pudessem escrever códigos em computadores pessoais."
+},
+{
+    year: "1991",
+    title: "O Nascimento do Linux",
+    author: "Linus Torvalds",
+    img: "https://informatecdigital.com/wp-content/uploads/2024/01/777546-768x510-1.png",
+    desc: "Desenvolveu o núcleo de código aberto que sustenta a internet, servidores e smartphones atuais.",
+    details: "Torvalds criou o kernel do Linux como um projeto pessoal de código aberto e livre. Hoje, o sistema gerencia praticamente todos os supercomputadores do planeta, a infraestrutura de computação em nuvem e serve de fundação para o sistema operacional mobile Android."
+},
+{
+    year: "2000",
+    title: "A Revolução na Criptografia Prática",
+    author: "Shafi Goldwasser",
+    img: "https://th.bing.com/th/id/R.04c7a1fc21fecdba754e0049ccd2d8b2?rik=Ws6TFijemZ%2fWEg&pid=ImgRaw&r=0",
+    desc: "Desenvolveu métodos de segurança que protegem dados e transações na internet moderna.",
+    details: "Vencedora do Prêmio Turing, o Nobel da computação, Goldwasser revolucionou a criptografia teórica com a criação das 'Provas de Conhecimento Zero' (Zero-Knowledge Proofs). Seus estudos fornecem a base de segurança que protege assinaturas digitais, e-commerce e as transações de dados financeiros na web de hoje."
+}
+        ];
+
+        const container = document.getElementById('timeline-container');
+
+        timelineData.forEach(item => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'timeline-item';
+            wrapper.innerHTML = `
+                <div class="timeline-marker"></div>
+                <div class="timeline-card">
+                    <div class="meta-info">
+                        <span class="year-tag">${item.year}</span>
+                        <span class="author-name">${item.author}</span>
+                    </div>
+                    <div class="content-layout">
+                        <img src="${item.img}" alt="${item.author}" class="character-thumb" onerror="this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=100&h=100&q=80'">
+                        <div class="text-block">
+                            <h2>${item.title}</h2>
+                            <p>${item.desc}</p>
+                        </div>
+                    </div>
+                    <div class="details-panel">
+                        <p>${item.details}</p>
+                    </div>
+                </div>
+            `;
+            container.appendChild(wrapper);
+        });
+
+        container.addEventListener('click', (e) => {
+            const card = e.target.closest('.timeline-card');
+            if (!card) return;
+            card.classList.toggle('active');
+        });
+    </script>
+</body>
+</html>
